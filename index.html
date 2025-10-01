@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ADP Employment Report — Senior-Ready View</title>
+<meta name="description" content="Senior-ready employment dashboard with light and dark modes, large type, and simple layout." />
+<style>
+  :root{
+    --bg: #f7f6f2;
+    --panel: #ffffff;
+    --ink: #0c0c0c;
+    --ink-2: #1f1f1f;
+    --ink-3: #3a3a3a;
+    --border: #cfcfc9;
+    --accent: #1a1a1a;
+    --pos: #0a7a3e;
+    --neg: #a31212;
+    --neu: #0f3d7a;
+    --radius: 10px;
+    --pad: 18px;
+    --shadow: none;
+    --link: #0f3d7a;
+    --focus: #ffbf00;
+    --font-size: 18px;
+    --line: 1.7;
+  }
+  body[data-contrast="dark"]{
+    --bg: #000000;
+    --panel: #111111;
+    --ink: #ffffff;
+    --ink-2: #e9e9e9;
+    --ink-3: #cfcfcf;
+    --border: #444444;
+    --accent: #ffffff;
+    --pos: #5cff8a;
+    --neg: #ff6b6b;
+    --neu: #7ab3ff;
+    --link: #7ab3ff;
+    --focus: #ffbf00;
+    --shadow: none;
+  }
+  html,body{height:100%}
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    font-size: var(--font-size); line-height: var(--line);
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .topbar{
+    display:flex;align-items:center;gap:12px;justify-content:space-between;
+    background:var(--panel);border:1px solid var(--border);border-radius: var(--radius);
+    padding:10px 12px;margin:8px 0;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand h1{margin:0;font-size:26px;font-weight:800;color:var(--accent)}
+  .brand .sub{font-size:14px;color:var(--ink-3)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:2px solid var(--border);background:var(--panel);color:var(--ink);
+    padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:16px;
+  }
+  .btn[aria-pressed="true"]{outline:3px solid var(--focus);outline-offset:1px}
+  .btn:focus{outline:3px solid var(--focus);outline-offset:2px}
+  a{color:var(--link);text-decoration:underline}
+
+  .hero{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:var(--pad); margin:14px 0;
+  }
+  .hero h2{margin:0 0 8px 0;font-size:28px;font-weight:900;color:var(--accent)}
+  .hero .kicker{margin:6px 0 0 0;color:var(--ink-2);font-size:18px}
+  .hero .tag{margin-top:6px;color:var(--ink-3);font-size:16px}
+
+  .grid{display:grid;grid-template-columns: repeat(12,1fr);gap:12px}
+  .card{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:var(--radius);padding:var(--pad)
+  }
+  .kpi{grid-column: span 3}
+  @media (max-width:990px){.kpi{grid-column: span 6}}
+  @media (max-width:640px){.kpi{grid-column: span 12}}
+
+  .kpi .n{font-size:28px;font-weight:900;margin-bottom:4px}
+  .kpi .n.pos{color:var(--pos)}
+  .kpi .n.neg{color:var(--neg)}
+  .kpi .n.neu{color:var(--neu)}
+  .kpi .label{font-size:14px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.4px}
+  .kpi .desc{font-size:16px;color:var(--ink-3);margin-top:6px}
+
+  .section{margin-top:12px}
+  .section h3{margin:0 0 8px 0;font-size:20px;color:var(--accent)}
+
+  .chips{display:grid;grid-template-columns: repeat(12,1fr);gap:10px}
+  .chip{
+    grid-column: span 3;background:var(--panel);border:1px solid var(--border);
+    border-radius:8px;padding:12px
+  }
+  @media (max-width:990px){.chip{grid-column: span 4}}
+  @media (max-width:640px){.chip{grid-column: span 6}}
+  .chip .name{font-size:14px;color:var(--ink-2);margin-bottom:4px}
+  .chip .val{font-size:20px;font-weight:800}
+  .gain{color:var(--pos)} .loss{color:var(--neg)}
+
+  .quote{grid-column: span 12}
+  blockquote{margin:0;font-size:18px}
+  .by{margin-top:8px;color:var(--ink-3);font-size:16px}
+
+  footer{
+    margin:14px 0;background:var(--panel);border:1px solid var(--border);
+    border-radius:var(--radius);padding:12px;text-align:center
+  }
+  footer .fine{font-size:14px;color:var(--ink-3)}
+
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  @media print{
+    .topbar{display:none}
+    .wrap{padding:0}
+    body{background:#ffffff;color:#000}
+    a{text-decoration:none}
+  }
+  .vh{position:absolute!important;clip:rect(1px,1px,1px,1px);clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+</style>
+</head>
+<body data-contrast="dark">
+  <div class="wrap">
+    <!-- TOP BAR -->
+    <div class="topbar" role="banner">
+      <div class="brand">
+        <h1>Employment Report</h1>
+        <div class="sub">ADP snapshot • September 2025</div>
+      </div>
+      <div class="controls" role="group" aria-label="Display Mode">
+        <button class="btn" id="darkBtn" aria-pressed="true" aria-label="Dark mode (D)">Dark</button>
+        <button class="btn" id="lightBtn" aria-pressed="false" aria-label="Light mode (L)">Light</button>
+        <a class="btn" href="https://www.adpemploymentreport.com" target="_blank" rel="noopener noreferrer">Source</a>
+      </div>
+    </div>
+
+    <!-- HERO with your new intro -->
+    <section class="hero" aria-labelledby="title">
+      <h2 id="title">ADP Employment Report</h2>
+      <p class="kicker">
+        LIVE: US government shutdown starts as Oval Office threatens mass layoffs—because nothing says teamwork 
+        like locking the doors and firing the referees in the middle of the game. Grab your hard hat, because the 
+        September ADP jobs report just dropped—32,000 positions shed. How much of this is stemming from AI? 
+        Bond yields and stock prices dipped on the report.
+      </p>
+      <p class="tag">Markets rattled. Questions rising.</p>
+    </section>
+
+    <!-- KPIs -->
+    <section aria-labelledby="kpiTitle" class="grid">
+      <h3 id="kpiTitle" class="vh">Key Employment Statistics</h3>
+
+      <article class="card kpi" aria-label="Jobs change">
+        <div class="n neg">▼ 32,000</div>
+        <div class="label">Jobs Change</div>
+        <div class="desc">Net decline in payrolls.</div>
+      </article>
+
+      <article class="card kpi" aria-label="Annual pay growth">
+        <div class="n pos">▲ 4.5%</div>
+        <div class="label">Annual Pay Growth</div>
+        <div class="desc">Wage growth running mid-single digits.</div>
+      </article>
+
+      <article class="card kpi" aria-label="Job changer pay gains">
+        <div class="n neu">▲ 6.6%</div>
+        <div class="label">Job-Changer Gains</div>
+        <div class="desc">Switchers outpace stayers.</div>
+      </article>
+
+      <article class="card kpi" aria-label="Large employer jobs">
+        <div class="n pos">▲ 33,000</div>
+        <div class="label">Large Employers</div>
+        <div class="desc">Additions at larger firms.</div>
+      </article>
+
+      <article class="card quote" aria-labelledby="qTitle">
+        <h4 id="qTitle" class="vh">Economist comment</h4>
+        <blockquote>
+          “Despite the strong economic growth in Q2, this month’s release validates ongoing employer caution in hiring.”
+        </blockquote>
+        <div class="by">— Dr. Nela Richardson, Chief Economist, ADP</div>
+      </article>
+    </section>
+
+    <!-- INDUSTRY -->
+    <section class="section card" aria-labelledby="indTitle">
+      <h3 id="indTitle">Industry Performance</h3>
+      <div class="chips">
+        <div class="chip"><div class="name">Education &amp; Health</div><div class="val gain">+33,000</div></div>
+        <div class="chip"><div class="name">Leisure &amp; Hospitality</div><div class="val loss">-19,000</div></div>
+        <div class="chip"><div class="name">Professional &amp; Business</div><div class="val loss">-13,000</div></div>
+        <div class="chip"><div class="name">Financial</div><div class="val loss">-9,000</div></div>
+        <div class="chip"><div class="name">Other Services</div><div class="val loss">-16,000</div></div>
+        <div class="chip"><div class="name">Information</div><div class="val gain">+3,000</div></div>
+        <div class="chip"><div class="name">Natural Resources</div><div class="val gain">+4,000</div></div>
+        <div class="chip"><div class="name">Manufacturing</div><div class="val loss">-2,000</div></div>
+      </div>
+    </section>
+
+    <!-- REGIONAL -->
+    <section class="section card" aria-labelledby="regTitle">
+      <h3 id="regTitle">Regional Summary</h3>
+      <div class="chips">
+        <div class="chip"><div class="name">Northeast</div><div class="val gain">+21,000</div></div>
+        <div class="chip"><div class="name">Midwest</div><div class="val loss">-63,000</div></div>
+        <div class="chip"><div class="name">South</div><div class="val gain">+3,000</div></div>
+        <div class="chip"><div class="name">West</div><div class="val gain">+15,000</div></div>
+      </div>
+    </section>
+
+    <!-- FOOTER with your punchline -->
+    <footer role="contentinfo">
+      <p>
+        Sometimes you just have to put lipstick on the employment report and call it POLITICAL PORK! 💋🐷
+      </p>
+      <p>
+        View the detailed methodology at 
+        <a href="https://www.adpemploymentreport.com" target="_blank" rel="noopener noreferrer">adpemploymentreport.com</a>
+      </p>
+      <p class="fine">Next Report: November 5, 2025 • Data: ADP National Employment Report © 2025</p>
+    </footer>
+  </div>
+
+<script>
+  const lightBtn  = document.getElementById('lightBtn');
+  const darkBtn = document.getElementById('darkBtn');
+  const body = document.body;
+
+  function setMode(mode){
+    const dark = mode === 'dark';
+    body.setAttribute('data-contrast', dark ? 'dark' : 'light');
+    darkBtn.setAttribute('aria-pressed', String(dark));
+    lightBtn.setAttribute('aria-pressed', String(!dark));
+  }
+  darkBtn.addEventListener('click', () => setMode('dark'));
+  lightBtn.addEventListener('click', () => setMode('light'));
+  window.addEventListener('keydown', (e)=>{
+    const k = e.key.toLowerCase();
+    if(k === 'd') setMode('dark');
+    if(k === 'l') setMode('light');
+  });
+  // Default to Dark mode
+  setMode('dark');
+</script>
+</body>
+</html>
